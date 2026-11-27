@@ -1,0 +1,36 @@
+name: Build and publish Windows app
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install packaging tools
+        run: python -m pip install -r requirements-desktop.txt qrcode[pil] zxing-cpp
+      - name: Verify interface and bridge
+        run: python -m unittest discover -s tests -v
+      - name: Generate and verify colorful QR code
+        run: python make_qr.py
+      - name: Build standalone Windows window
+        run: python -m PyInstaller --noconfirm --windowed --name YourStickerMaker --add-data "index.html;." --add-data "blue.css;." --add-data "local-ai.js;." --add-data "worker.py;." app.py
+      - name: Package
+        shell: pwsh
+        run: |
+          Copy-Item README.md dist/YourStickerMaker/
+          Compress-Archive -Path dist/YourStickerMaker -DestinationPath YourStickerMaker-Windows.zip
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "build-${{ github.run_number }}-${{ github.run_attempt }}"
+          gh release create $tag YourStickerMaker-Windows.zip qr-color.png qr-color.svg --title "你的貼圖製造機 Windows 版" --notes "保留原版內容的藍色版桌面程式。免費本機 AI 不需金鑰；首次需要下載模型。請下載 ZIP、完整解壓縮並開啟 YourStickerMaker.exe。GPU 生成仍需在目標電腦實測。" --latest
