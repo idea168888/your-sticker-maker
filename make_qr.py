@@ -4,6 +4,10 @@ import html
 import math
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
+import sys
+
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 URL = 'https://github.com/idea168888/your-sticker-maker/releases/latest'
 ROOT = Path(__file__).parent
