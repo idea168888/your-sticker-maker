@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你的貼圖製造機</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#2563EB', // Pink-400 (Pastel Pink)
+                        'secondary': '#0284C7', // Purple-400 (Pastel Purple)
+                        'background': '#EFF6FF', // Rose-50 (Pastel Background)
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* 自定義字體與通用樣式 */
+        body { font-family: 'Inter', 'Noto Sans TC', 'sans-serif; background-color: #EFF6FF; } /* Rose-50 bg */
+        .card { transition: all 0.3s ease; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); }
+        .btn-primary { background-color: #2563EB; color: white; padding: 10px 20px; border-radius: 8px; font-weight: 600; transition: background-color 0.2s; }
+        .btn-primary:hover { background-color: #1D4ED8; } /* Pink-500 */
+        .btn-primary:disabled { background-color: #9CA3AF; cursor: not-allowed; }
+
+        /* 新增 Reset 按鈕樣式 */
+        .btn-reset { 
+            background-color: #EF4444; /* Red-500 */
+            color: white; 
+            padding: 10px 20px; 
+            border-radius: 8px; 
+            font-weight: 600; 
+            transition: background-color 0.2s; 
+        }
+        .btn-reset:hover {
+            background-color: #DC2626; /* Red-600 */
+        }
+        
+        /* 選項按鈕的基礎樣式 */
+        .prompt-option {
+            background-color: #DBEAFE; /* Pink-100 */
+            color: #1D4ED8; /* Pink-600 */
+            border: 2px solid #BFDBFE; /* Pink-200 */
+            padding: 8px 16px;
+            border-radius: 9999px; /* Full rounded */
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            text-align: center;
+            white-space: nowrap; /* Prevent wrap */
+        }
+        .prompt-option:hover {
+            background-color: #BFDBFE; /* Pink-200 */
+        }
+        
+        /* 選中按鈕的樣式 */
+        input[type="radio"]:checked + .prompt-option {
+            background-color: #2563EB; /* Primary color */
+            color: white;
+            border-color: #1D4ED8; /* Darker primary (Pink-500) */
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+        }
+
+        /* 讓 Canvas 具備響應式 */
+        #stickerCanvas {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            /* Checkerboard pattern for transparency visualization */
+            background: linear-gradient(135deg, #e0e0e0 25%, transparent 25%),
+                        linear-gradient(-135deg, #e0e0e0 25%, transparent 25%),
+                        linear-gradient(45deg, #e0e0e0 25%, transparent 25%),
+                        linear-gradient(-45deg, #e0e0e0 25%, transparent 25%);
+            background-size: 20px 20px;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2563EB; /* new Primary */
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 確保 Canvas 在 Modal 中能填滿空間 (已從 JS 程式碼中移到這裡) */
+        .modal-canvas-wrapper {
+            max-width: 512px;
+            max-height: 512px;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, Noto Sans TC, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.relative{position:relative}.inset-0{inset:0px}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-2{margin-left:0.5rem}.ml-auto{margin-left:auto}.mr-3{margin-right:0.75rem}.mr-4{margin-right:1rem}.mt-1{margin-top:0.25rem}.mt-12{margin-top:3rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.mt-auto{margin-top:auto}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-20{height:5rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-\[90vh\]{height:90vh}.w-20{width:5rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-full{width:100%}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.gap-2{gap:0.5rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-x-4 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1rem * var(--tw-space-x-reverse));margin-left:calc(1rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-y-auto{overflow-y:auto}.break-words{overflow-wrap:break-word}.rounded{border-radius:0.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-t-xl{border-top-left-radius:0.75rem;border-top-right-radius:0.75rem}.border{border-width:1px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-none{border-style:none}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.border-gray-400{--tw-border-opacity:1;border-color:rgb(156 163 175 / var(--tw-border-opacity, 1))}.border-blue-100{--tw-border-opacity:1;border-color:rgb(252 231 243 / var(--tw-border-opacity, 1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(251 207 232 / var(--tw-border-opacity, 1))}.border-blue-300{--tw-border-opacity:1;border-color:rgb(249 168 212 / var(--tw-border-opacity, 1))}.border-blue-500{--tw-border-opacity:1;border-color:rgb(236 72 153 / var(--tw-border-opacity, 1))}.border-primary\/50{border-color:rgb(244 114 182 / 0.5)}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(252 231 243 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(253 242 248 / var(--tw-bg-opacity, 1))}.bg-primary{--tw-bg-opacity:1;background-color:rgb(244 114 182 / var(--tw-bg-opacity, 1))}.bg-primary\/5{background-color:rgb(244 114 182 / 0.05)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-opacity-75{--tw-bg-opacity:0.75}.object-cover{object-fit:cover}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-2{padding-bottom:0.5rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-blue-500{--tw-text-opacity:1;color:rgb(236 72 153 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(190 24 93 / var(--tw-text-opacity, 1))}.text-primary{--tw-text-opacity:1;color:rgb(244 114 182 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-secondary{--tw-text-opacity:1;color:rgb(192 132 252 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-gray-100:hover{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-100:hover{--tw-bg-opacity:1;background-color:rgb(252 231 243 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-200:hover{--tw-bg-opacity:1;background-color:rgb(251 207 232 / var(--tw-bg-opacity, 1))}.hover\:text-blue-700:hover{--tw-text-opacity:1;color:rgb(190 24 93 / var(--tw-text-opacity, 1))}.focus\:border-primary:focus{--tw-border-opacity:1;border-color:rgb(244 114 182 / var(--tw-border-opacity, 1))}.focus\:ring-primary:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(244 114 182 / var(--tw-ring-opacity, 1))}@media (min-width: 768px){.md\:mb-0{margin-bottom:0px}.md\:h-5\/6{height:83.333333%}.md\:w-1\/2{width:50%}.md\:w-2\/5{width:40%}.md\:w-3\/5{width:60%}.md\:w-auto{width:auto}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:items-start{align-items:flex-start}.md\:items-center{align-items:center}.md\:justify-between{justify-content:space-between}.md\:rounded-l-xl{border-top-left-radius:0.75rem;border-bottom-left-radius:0.75rem}.md\:rounded-tr-none{border-top-right-radius:0px}.md\:p-8{padding:2rem}}</style><link rel="stylesheet" href="blue.css"></head><body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6 text-center">你的貼圖製造機</h1>
+        <p class="text-center text-gray-600 mb-8">上傳一張相似度高的照片，再按照步驟即可輕鬆完成貼圖製作</p>
+
+        <!-- 主應用程式容器 -->
+        <div id="appContainer" class="space-y-6">
+
+            <!-- 步驟 1: 設定角色基調 -->
+            <div id="step1" class="card bg-white p-6 rounded-xl shadow-lg border border-blue-100">
+                <h2 class="text-xl font-semibold text-primary mb-4 flex items-center">
+                    <span class="w-8 h-8 flex items-center justify-center rounded-full bg-primary text-white mr-3">1</span>
+                    設定貼圖主角風格 (Image-to-Image 鎖定)
+                </h2>
+                <p class="text-gray-600 mb-4 font-bold text-red-600">
+                    🔥 這次必須上傳照片！請上傳清晰的**正面特寫**照片，以啟用圖像到圖像模式。
+                </p>
+
+                <!-- 選擇區塊: 主體/角色 -->
+                <div class="mb-6 border border-primary/50 bg-primary/5 p-4 rounded-lg">
+                    <h3 class="font-bold text-primary mb-2 flex items-center">
+                        A. **必做**：上傳照片作為主角靈感
+                    </h3>
+                    
+                    <!-- 圖片上傳選項 -->
+                    <div class="border border-blue-300 bg-blue-50 p-4 rounded-lg">
+                        <label class="block text-sm font-medium text-blue-700 mb-2">
+                            上傳清晰主角照片 (將作為 Image-to-Image 的基礎)
+                        </label>
+                        <input type="file" id="characterImageUpload" accept="image/*" onchange="handleImageUpload(this.files)" class="w-full text-sm text-gray-700 border border-gray-300 rounded-md p-2 bg-white cursor-pointer">
+                        
+                        <div id="imagePreviewContainer" class="mt-3 flex items-center hidden">
+                            <img id="imagePreview" class="w-20 h-20 object-cover rounded-md border border-gray-400 mr-4">
+                            <div id="imageAnalysisStatus" class="text-sm text-gray-600"></div>
+                        </div>
+                    </div>
+                    
+                    <h3 class="font-bold text-primary mt-4 mb-2 flex items-center">
+                        B. 角色 **核心** 描述 (精確定義性別與服裝)
+                    </h3>
+                    <textarea id="customCharacterInput" rows="2" class="w-full p-3 border border-blue-300 rounded-lg focus:ring-primary focus:border-primary mb-3 text-gray-800" placeholder="例如：藍眼捲髮白人男子，穿著藍色西裝，年齡 30 歲 (會自動填入分析結果，您可微調)" oninput="clearPreviewState()"></textarea>
+                </div>
+
+                <!-- 選擇區塊: 風格/藝術感 -->
+                <div class="mb-5">
+                    <h3 class="font-bold text-gray-800 mb-2">C. 想要什麼風格？</h3>
+                    <div id="styleOptions" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- 選擇區塊: 專業修飾詞 (強調透明背景) -->
+                <div class="mb-5">
+                    <h3 class="font-bold text-gray-800 mb-2">D. 貼圖專用細節 (必選，已包含透明背景)</h3>
+                    <div id="modifierOptions" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- 新增：手動生成提示詞按鈕 (觸發預覽圖生成) -->
+                <button onclick="generatePreviewImage()" id="promptGenerationBtn" class="btn-primary mt-4 w-full md:w-auto flex items-center justify-center">
+                    <span id="promptBtnText">點擊生成主角 預覽圖</span>
+                    <div id="promptSpinner" class="loading-spinner ml-2 hidden"></div>
+                </button>
+
+                <div class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <label for="basePromptInput" class="block text-sm font-medium text-blue-700 mb-1">
+                        ✨ 最終主角提示詞 (可自行微調，這是最終送給 AI 的指令)
+                    </label>
+                    <input type="text" id="basePromptInput" class="w-full p-2 text-gray-800 border-none bg-white rounded-md shadow-inner focus:ring-primary focus:border-primary" placeholder="主角描述將會顯示在這裡...">
+                </div>
+                
+                <!-- New: Image Preview and Confirmation -->
+                <div id="previewContainer" class="mt-6 hidden">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">預覽結果 (請確認相似度)</h3>
+                    <div class="flex flex-col md:flex-row gap-6 items-center md:items-start">
+                        <div class="w-full md:w-1/2 flex flex-col items-center">
+                            <img id="previewImage" class="w-full max-w-sm rounded-xl shadow-xl border-4 border-blue-300" src="https://placehold.co/512x512/FFFFFF/075985?text=AI+預覽圖" onerror="this.src='https://placehold.co/512x512/FFFFFF/075985?text=AI+預覽圖'">
+                            <p class="text-sm text-gray-500 mt-2">這是基於您描述生成的單張預覽圖，**它將作為您貼圖系列的主角參考**。</p>
+                        </div>
+                        <div class="w-full md:w-1/2 space-y-4">
+                            <button onclick="confirmBasePrompt()" id="confirmPromptBtn" class="btn-primary w-full flex items-center justify-center" disabled="">
+                                ✅ 確認預覽圖符合要求 (鎖定主角風格)
+                            </button>
+                            <button onclick="generatePreviewImage()" class="w-full p-3 border border-blue-500 text-blue-700 rounded-lg bg-blue-50 hover:bg-blue-100 transition">
+                                🔄 不滿意？使用相同的提示詞重新生成
+                            </button>
+                            <button onclick="clearPreviewState()" class="w-full p-3 border border-gray-300 text-gray-700 rounded-lg bg-white hover:bg-gray-100 transition">
+                                ❌ 重新修改描述和風格
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="showStep2()" class="btn-primary mt-8 w-full md:w-auto" disabled="" id="nextStepBtn">確認風格，下一步 →</button>
+            </div>
+
+            <!-- 步驟 2: 生成貼圖列表 (已修改為 8 個輸入框) -->
+            <div id="step2" class="card bg-white p-6 rounded-xl shadow-lg hidden">
+                <h2 class="text-xl font-semibold text-primary mb-4 flex items-center">
+                    <span class="w-8 h-8 flex items-center justify-center rounded-full bg-primary text-white mr-3">2</span>
+                    輸入貼圖動作/情緒提示詞 (最多 8 張)
+                     <button onclick="document.getElementById('step1').classList.remove('hidden'); document.getElementById('step2').classList.add('hidden'); document.getElementById('step1').scrollIntoView({ behavior: 'smooth' });" class="ml-auto text-sm text-blue-500 hover:text-blue-700 transition">
+                        ← 回上一步修改風格
+                    </button>
+                </h2>
+                <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-4">
+                    <p class="text-gray-700 mb-2 md:mb-0">基礎風格：<span id="displayBasePrompt" class="font-medium text-secondary break-words"></span></p>
+                    <button onclick="generateRandomActionPrompts()" class="text-sm bg-blue-100 text-blue-700 py-1 px-3 rounded-full hover:bg-blue-200 transition">
+                        🔄 隨機產生新的貼圖點子
+                    </button>
+                </div>
+                
+                <div id="actionPromptsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <!-- 8 個輸入框，內容將由 JS 隨機產生 -->
+                    <label class="block">
+                        <span class="text-gray-700 font-medium">1. 動作/情緒</span>
+                        <input type="text" id="actionPrompt1" value="" class="w-full p-2 border border-gray-300 rounded-md mt-1 focus:ring-primary focus:border-primary">
+                    </label>
+                    <label class="block">
+                        <span class="text-gray-700 font-medium">2. 動作/情緒</span>
+                        <input type="text" id="actionPrompt2" value="" class="w-full p-2 border border-gray-300 rounded-md mt-1 focus:ring-primary focus:border-primary">
+                    </label>
+                    <label class="block">
+                        <span class="text-gray-700 font-medium">3. 動作/情緒</span>
+                        <input type="text" id="actionPrompt3" value="" class="w-full p-2 border border-gray-300 rounded-md mt-1 focus:ring-primary focus:border-primary">
+                    </label>
+                    <label class="block">
+                        <span class="text-gray-700 font-medium">4. 動作/情緒</span>
+                        <input type="text" id="actionPrompt4" value="" class="w-full p-2 border border-gray-300 rounded-md mt-1 focus:ring-primary focus:border-primary">
+                    </label>
+                    <label class="block">
+                        <span class="text-gray-700 font-medium">5. 動作/情緒</span>
+                        <input type="text" id="actionPrompt5" value="" class="w-full p-2 border border-gray-300 rounded-md mt-1 focus:ring-primary focus:border-primary">
+                    </label>
+                    <label class="block">
+                        <span class="text-gray-700 font-medium">6. 動作/情緒</span>
+                        <input type="text" id="actionPrompt6" value="" class="w-full p-2 border border-gray-300 rounded-md mt-1 focus:ring-primary focus:border-primary">
+                    </label>
+                    <label class="block">
+                        <span class="text-gray-700 font-medium">7. 動作/情緒</span>
+                        <input type="text" id="actionPrompt7" value="" class="w-full p-2 border border-gray-300 rounded-md mt-1 focus:ring-primary focus:border-primary">
+                    </label>
+                    <label class="block">
+                        <span class="text-gray-700 font-medium">8. 動作/情緒</span>
+                        <input type="text" id="actionPrompt8" value="" class="w-full p-2 border border-gray-300 rounded-md mt-1 focus:ring-primary focus:border-primary">
+                    </label>
+                </div>
+                
+                <button onclick="generateStickers()" id="generateBtn" class="btn-primary flex items-center justify-center w-full md:w-auto">
+                    <span id="generateBtnText">生成貼圖 (使用 Image-to-Image)</span>
+                    <div id="generateSpinner" class="loading-spinner ml-2 hidden"></div>
+                </button>
+
+                <div id="stickerList" class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <!-- 生成的貼圖會放在這裡 -->
+                </div>
+                
+                <!-- 新增：重新啟動按鈕 -->
+                <div class="mt-8 pt-4 border-t border-gray-200">
+                    <button onclick="resetApplication()" class="btn-reset w-full flex items-center justify-center">
+                        🗑️ 重新啟動設計流程 (清空所有資料)
+                    </button>
+                </div>
+                
+            </div>
+
+            <!-- 步驟 3: 文字編輯器 (以Modal形式呈現) -->
+            <div id="editModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 z-50 flex items-center justify-center p-4 hidden">
+                <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[90vh] md:h-5/6 flex flex-col md:flex-row">
+                    <!-- 左側: 編輯區 -->
+                    <div class="md:w-3/5 p-6 relative flex flex-col items-center justify-center bg-gray-100 rounded-t-xl md:rounded-l-xl md:rounded-tr-none">
+                        <h3 class="text-lg font-bold mb-4 text-gray-800">編輯文字與位置</h3>
+                        <div class="modal-canvas-wrapper">
+                            <canvas id="stickerCanvas" width="512" height="512" class="border border-gray-300"></canvas>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">提示：點擊 Canvas 即可拖動或重新定位文字。</p>
+                    </div>
+
+                    <!-- 右側: 控制面板 -->
+                    <div class="md:w-2/5 p-6 flex flex-col overflow-y-auto">
+                        <h3 class="text-lg font-bold mb-4 text-primary border-b pb-2">貼圖文字設定</h3>
+
+                        <label class="block mb-3">
+                            <span class="text-gray-700 font-medium">貼圖文字</span>
+                            <input type="text" id="textInput" oninput="updateTextObject('content', this.value)" class="w-full p-2 border border-gray-300 rounded-md mt-1 focus:ring-primary focus:border-primary" placeholder="輸入文字內容...">
+                        </label>
+
+                        <div class="flex space-x-4 mb-4">
+                            <label class="block flex-1">
+                                <span class="text-gray-700 font-medium">顏色</span>
+                                <input type="color" id="colorInput" onchange="updateTextObject('color', this.value)" value="#000000" class="w-full h-10 p-1 border border-gray-300 rounded-md mt-1 cursor-pointer">
+                            </label>
+
+                            <label class="block flex-1">
+                                <span class="text-gray-700 font-medium">大小 (px)</span>
+                                <input type="number" id="sizeInput" oninput="updateTextObject('size', parseInt(this.value) || 36)" value="40" min="12" max="100" class="w-full p-2 border border-gray-300 rounded-md mt-1 focus:ring-primary focus:border-primary">
+                            </label>
+                        </div>
+                        
+                        <label class="block mb-4">
+                            <span class="text-gray-700 font-medium">字體</span>
+                            <select id="fontInput" onchange="updateTextObject('font', this.value)" class="w-full p-2 border border-gray-300 rounded-md mt-1 focus:ring-primary focus:border-primary">
+                                <option value="Noto Sans TC">預設 (思源黑體)</option>
+                                <option value="Arial Black">Arial Black</option>
+                                <option value="Impact">Impact</option>
+                                <option value="Verdana">Verdana</option>
+                            </select>
+                        </label>
+                        
+                        <h3 class="text-lg font-bold mb-4 text-primary border-b pb-2">對話框設定</h3>
+                        <div class="flex items-center space-x-4 mb-4">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" id="bubbleToggle" onchange="updateTextObject('hasBubble', this.checked)" class="form-checkbox h-5 w-5 text-primary rounded">
+                                <span class="ml-2 text-gray-700 font-medium">啟用圓角對話框</span>
+                            </label>
+                            <label class="block flex-1">
+                                <span class="text-gray-700 font-medium">背景色</span>
+                                <input type="color" id="bubbleColorInput" onchange="updateTextObject('bubbleColor', this.value)" value="#FFFFFF" class="w-full h-10 p-1 border border-gray-300 rounded-md mt-1 cursor-pointer">
+                            </label>
+                        </div>
+
+
+                        <div class="mt-auto pt-4 border-t">
+                            <button onclick="downloadSticker()" class="btn-primary w-full mb-3 flex items-center justify-center">
+                                下載貼圖 (PNG)
+                            </button>
+                            <button onclick="closeEditModal()" class="w-full p-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition">
+                                關閉編輯器
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <!-- 新增設計者歸屬資訊與版權提醒 -->
+    <footer class="mt-12 py-4 text-center text-sm text-gray-500 border-t border-gray-200">
+        <div>設計者：Anny Lu</div>
+        <div>請尊重創作者的智慧創作</div>
+    </footer>
+
+    <script>
+        // 全域變數
+        let lastError = null; 
+        const apiKey = "";
+        const IMAGE_EDIT_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
+        const ANALYSIS_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+        const CANVAS_SIZE = 512; 
+
+        // 應用程式狀態管理
+        let BASE_PROMPT = "";
+        let STICKER_DATA = []; 
+
+        // 圖片上傳與分析相關狀態
+        let uploadedImageBase64 = null;
+        let imageAnalysisPrompt = null;
+        let characterSource = "text"; 
+
+
+        // Canvas 編輯狀態
+        let canvas, ctx;
+        let currentEditingIndex = -1;
+        let stickerImage = new Image();
+        let textObject = {
+            content: "超可愛！",
+            x: CANVAS_SIZE / 2,
+            y: CANVAS_SIZE - 40,
+            size: 40,
+            color: "#000000",
+            font: "Noto Sans TC",
+            isDragging: false,
+            hasBubble: false, 
+            bubbleColor: '#FFFFFF' 
+        };
+
+        // --- 貼圖選項資料 ---
+        const optionsData = {
+            style: [
+                { value: "像素藝術風格 (Pixel Art)", label: "像素藝術" },
+                { value: "吉卜力工作室風格，柔和色調", label: "吉卜力夢幻" },
+                { value: "扁平化設計，單色配色", label: "極簡扁平" },
+                { value: "3D 渲染，黏土質感", label: "3D 黏土" },
+                { value: "水彩插畫風格，筆觸細膩", label: "細膩水彩" },
+                { value: "美式漫畫風格，粗線條，鮮豔色彩", label: "美式漫畫" },
+                { value: "復古 8-bit 風格", label: "復古 8-bit" },
+                { value: "浮世繪木刻版畫風格", label: "浮世繪" },
+                { value: "糖果色系，高飽和度，光澤感", label: "糖果色系" },
+                { value: "簡單塗鴉，筆記本風格", label: "手繪塗鴉" },
+            ],
+            modifier: [
+                { value: "Chibi, Kawaii, Q版", label: "超級Q版" },
+                { value: "高對比輪廓，線條清晰", label: "清晰線條" },
+                { value: "圓角邊框，透明背景", label: "貼紙效果" },
+                { value: "柔和色調，散景效果", label: "柔和夢幻" },
+            ],
+        };
+        
+        // --- 隨機動作/情緒提示詞列表 ---
+        const STICKER_PROMPTS = [
+            "興奮地跳躍，雙手高舉", "驚訝地張開嘴，雙眼瞪大", "比讚手勢", "抱著一顆閃亮的愛心", 
+            "大哭的表情，淚流滿面", "揮手說嗨，露出可愛笑容", "發呆放空，頭上冒出問號", "生氣叉腰，跺腳", 
+            "正在比一個大大的OK手勢", "偷偷摸摸地竊笑，眼神狡黠", "躺在地上裝死，旁邊有蚊子", "一邊跑一邊流汗，氣喘吁吁", 
+            "舉手投降，露出害怕表情", "用雙手遮住臉害羞，身體微彎", "跳舞慶祝勝利，充滿動感", "雙眼發射愛心，全身冒粉紅泡泡", 
+            "一臉疑惑地搔頭，歪著頭", "戴著墨鏡裝酷，嘴角微揚", "拿著麥克風唱歌，表情陶醉", "正在打一個大呵欠，眼角有淚水",
+            "邊吃零食邊看劇，非常享受", "一臉無辜地看著鏡頭，眨眼", "高舉雙手大喊『耶！』，背景有星星", "一邊比愛心一邊眨眼，超甜美", 
+            "做出思考者的姿勢，下巴貼著手", "臉紅心跳的表情，頭頂冒蒸汽", "背著包包準備出門，步伐輕快", "在沙灘上曬太陽，戴著草帽",
+            "正在努力工作或學習，咬著筆", "被雷擊中/觸電的樣子，頭髮豎起", "偷偷觀察某人，從角落探頭", "戴著廚師帽，驕傲地展示食物"
+        ];
+        
+        /**
+         * 隨機從 STICKER_PROMPTS 中選取 8 個獨特的提示詞，並填入輸入框。
+         */
+        function generateRandomActionPrompts() {
+            const promptList = [...STICKER_PROMPTS]; // 複製列表
+            const selectedPrompts = [];
+            const count = 8;
+            
+            // Fisher-Yates (Knuth) 洗牌演算法
+            for (let i = promptList.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [promptList[i], promptList[j]] = [promptList[j], promptList[i]];
+            }
+
+            // 選取前 8 個
+            for (let i = 0; i < count; i++) {
+                selectedPrompts.push(promptList[i] || ""); 
+            }
+            
+            // 設定值到輸入欄位
+            for (let i = 1; i <= 8; i++) {
+                const input = document.getElementById(`actionPrompt${i}`);
+                if (input) {
+                    input.value = selectedPrompts[i - 1] || "";
+                }
+            }
+        }
+
+
+        // --- 現代圓角對話框繪製邏輯 ---
+        
+        /**
+         * 繪製一個現代圓角矩形對話框，帶有指向下方的箭頭。
+         */
+        function drawModernBubble(ctx, text, cx, cy, size, font, bgColor, strokeColor, lineWidth) {
+            ctx.save();
+            
+            // 1. 計算邊界框 (Bounding Box)
+            ctx.font = `${size}px "${font}", sans-serif`;
+            const metrics = ctx.measureText(text);
+            const textWidth = metrics.width;
+            
+            const paddingX = 30; // 橫向內邊距
+            const paddingY = 20; // 縱向內邊距 (考慮行高)
+            const radius = 15; // 圓角半徑
+            const tailSize = 15; // 箭頭大小
+            
+            const W = textWidth + paddingX * 2;
+            const H = size * 1.4 + paddingY * 2; // size * 1.4 作為估計行高
+            
+            // 圓角矩形的主體坐標
+            // rectX, rectY 是矩形左上角。將其放置在文字中心 (cx, cy) 的上方
+            const rectX = cx - W / 2;
+            const rectY = cy - H / 2 - tailSize; // 向上移動，為箭頭騰出空間
+
+            ctx.beginPath();
+            
+            // 繪製圓角矩形
+            ctx.moveTo(rectX + radius, rectY);
+            // 頂部線
+            ctx.lineTo(rectX + W - radius, rectY);
+            ctx.arcTo(rectX + W, rectY, rectX + W, rectY + radius, radius);
+            // 右側線
+            ctx.lineTo(rectX + W, rectY + H - radius);
+            ctx.arcTo(rectX + W, rectY + H, rectX + W - radius, rectY + H, radius);
+            
+            // 底部線，留出箭頭位置
+            const tailCenter = cx; 
+            const tailBottom = rectY + H;
+            
+            // 底部左側 (到箭頭左側點)
+            ctx.lineTo(tailCenter + tailSize / 2, tailBottom);
+            
+            // 繪製箭頭 (尾巴)
+            ctx.lineTo(tailCenter, tailBottom + tailSize); // 箭頭尖端
+            ctx.lineTo(tailCenter - tailSize / 2, tailBottom); // 箭頭右側點
+            
+            // 底部右側 (從箭頭右側點繼續)
+            ctx.lineTo(rectX + radius, tailBottom);
+            ctx.arcTo(rectX, rectY + H, rectX, rectY + H - radius, radius);
+            
+            // 左側線
+            ctx.lineTo(rectX, rectY + radius);
+            ctx.arcTo(rectX, rectY, rectX + radius, rectY, radius);
+            
+            ctx.closePath();
+            
+            // 2. 樣式和繪製
+            ctx.fillStyle = bgColor;
+            ctx.fill();
+            ctx.strokeStyle = strokeColor || '#333333'; // 邊框顏色
+            ctx.lineWidth = lineWidth || 4;
+            ctx.stroke();
+
+            ctx.restore();
+            
+            // 3. 調整文字位置
+            // 文字應在泡泡中央，稍向上調整
+            return {
+                textY: cy - tailSize / 2 // 文字應在泡泡中央，稍向上調整
+            };
+        }
+
+        // --- 步驟流程控制與選項生成 ---
+        
+        /**
+         * 清空圖片相關的狀態和 UI。
+         */
+        function clearImageState() {
+             uploadedImageBase64 = null;
+             imageAnalysisPrompt = null;
+             characterSource = "text";
+             document.getElementById('imagePreviewContainer').classList.add('hidden');
+             document.getElementById('imageAnalysisStatus').textContent = '';
+             document.getElementById('characterImageUpload').value = ''; 
+             document.getElementById('customCharacterInput').value = '';
+             clearPreviewState();
+        }
+
+        /**
+         * 重置所有提示詞和預覽狀態。
+         */
+        function clearPreviewState() {
+            document.getElementById('basePromptInput').value = "";
+            document.getElementById('basePromptInput').disabled = false;
+            document.getElementById('nextStepBtn').disabled = true;
+            document.getElementById('promptGenerationBtn').disabled = false;
+            document.getElementById('promptBtnText').textContent = "點擊生成主角 預覽圖";
+            document.getElementById('previewContainer').classList.add('hidden');
+            
+            const confirmBtn = document.getElementById('confirmPromptBtn');
+            if (confirmBtn) confirmBtn.disabled = true;
+            
+            BASE_PROMPT = "";
+        }
+        
+        /**
+         * 創建風格和修飾詞的選項 UI。
+         */
+        function createOptionsUI(groupName) {
+            const container = document.getElementById(`${groupName}Options`);
+            const data = optionsData[groupName];
+            
+            data.forEach((option, index) => {
+                const inputId = `${groupName}-${index}`;
+                
+                const radioInput = document.createElement('input');
+                radioInput.type = 'radio';
+                radioInput.name = groupName;
+                radioInput.id = inputId;
+                radioInput.value = option.value;
+                radioInput.className = 'hidden';
+                
+                radioInput.addEventListener('change', () => {
+                    clearPreviewState(); 
+                });
+                
+                const label = document.createElement('label');
+                label.htmlFor = inputId;
+                label.className = 'prompt-option';
+                label.textContent = option.label;
+                
+                container.appendChild(radioInput);
+                container.appendChild(label);
+                
+                if (index === 0) {
+                    radioInput.checked = true;
+                }
+            });
+        }
+
+        /**
+         * 核心邏輯：生成預覽圖 (Image-to-Image)。
+         */
+        async function generatePreviewImage() {
+            const btn = document.getElementById('promptGenerationBtn');
+            const btnText = document.getElementById('promptBtnText');
+            const spinner = document.getElementById('promptSpinner');
+            const baseInput = document.getElementById('basePromptInput');
+            const nextBtn = document.getElementById('nextStepBtn');
+            const customCharacterInput = document.getElementById('customCharacterInput');
+            const previewContainer = document.getElementById('previewContainer');
+            const previewImage = document.getElementById('previewImage');
+            const confirmBtn = document.getElementById('confirmPromptBtn');
+
+            // 1. 檢查照片上傳狀態
+            if (!uploadedImageBase64) {
+                 showCustomAlert('⚠️ 為了達到最高相似度，請先上傳您的照片！');
+                 return;
+            }
+
+            let characterPart = customCharacterInput.value.trim();
+            characterSource = "image"; 
+
+            if (!characterPart) {
+                showCustomAlert('請先在輸入框中詳細描述您的主角，或等待照片分析完成自動填入！');
+                return;
+            }
+
+            // 2. 獲取風格和修飾詞
+            const style = document.querySelector('input[name="style"]:checked')?.value || "二維插畫風格";
+            const modifier = document.querySelector('input[name="modifier"]:checked')?.value || "Q版，貼紙效果";
+            
+            // 強化滿版指令
+            const sizeModifier = "full-body sticker, large size sticker, character fills 80% to 90% of the canvas, super close-up";
+            
+            const tempPrompt = `Transform the subject in the photo into a sticker. The style is ${style}, with ${modifier}. The character must look exactly like the subject in the photo. The subject is: ${characterPart}. Chat App Sticker Style, minimal background, consistent character design, highly detailed, sticker with white outline, isolated on background, **transparent background**, ${sizeModifier}`;
+            
+            baseInput.value = tempPrompt;
+            baseInput.disabled = false; 
+
+            // 3. 狀態鎖定與載入指示
+            btn.disabled = true;
+            confirmBtn.disabled = true;
+            spinner.classList.remove('hidden');
+            btnText.textContent = "正在生成預覽圖 (約 30 秒)...";
+            nextBtn.disabled = true;
+            previewContainer.classList.add('hidden'); 
+            
+            try {
+                 // 調用圖像編輯 API
+                const base64Image = await callGeminiImageEditing(tempPrompt, uploadedImageBase64);
+
+                // 4. 顯示結果
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+                btnText.textContent = "已生成預覽！點擊確認或重新生成";
+
+                if (base64Image) {
+                    BASE_PROMPT = tempPrompt; 
+                    
+                    previewImage.src = `data:image/png;base64,${base64Image}`;
+                    previewContainer.classList.remove('hidden');
+                    confirmBtn.disabled = false;
+                    
+                    previewContainer.scrollIntoView({ behavior: 'smooth' });
+
+                } else {
+                    showCustomAlert('預覽圖生成失敗，請嘗試修改提示詞或稍後重試。');
+                }
+            } catch (error) {
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+                btnText.textContent = "生成失敗，請修改提示詞";
+                showCustomAlert(`預覽圖生成失敗。原因：${error.message.substring(0, 100)}... (詳細資訊請見控制台)`);
+                console.error("Preview image generation error:", error);
+            }
+        }
+
+        /**
+         * 鎖定提示詞並啟用下一步。
+         */
+        function confirmBasePrompt() {
+            if (!BASE_PROMPT || !uploadedImageBase64) {
+                showCustomAlert('請先上傳照片並成功生成預覽圖。');
+                return;
+            }
+            
+            document.getElementById('basePromptInput').value = BASE_PROMPT;
+            document.getElementById('basePromptInput').disabled = true;
+            
+            document.getElementById('nextStepBtn').disabled = false;
+            
+            document.getElementById('promptGenerationBtn').disabled = true;
+            document.getElementById('promptBtnText').textContent = "風格已鎖定 ✅";
+
+            showCustomAlert('主角風格已確認！現在您可以進入下一步生成貼圖系列。');
+        }
+
+        /**
+         * 顯示步驟 2 介面。
+         */
+        function showStep2() {
+            BASE_PROMPT = document.getElementById('basePromptInput').value.trim();
+            if (BASE_PROMPT.length < 10 || !uploadedImageBase64) {
+                showCustomAlert('請先上傳照片並成功生成預覽圖後再進入下一步！');
+                return;
+            }
+            document.getElementById('displayBasePrompt').textContent = BASE_PROMPT.substring(0, 80) + '...';
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            document.getElementById('step2').scrollIntoView({ behavior: 'smooth' });
+            
+            // 進入第二步時，確保隨機提示詞已生成
+            generateRandomActionPrompts(); 
+        }
+        
+        /**
+         * 重新啟動應用程式，回到步驟 1 並清空所有狀態。
+         */
+        function resetApplication() {
+            // 1. 清空所有狀態變數
+            BASE_PROMPT = "";
+            STICKER_DATA = [];
+            
+            // 2. 清空圖片相關狀態
+            clearImageState(); 
+            
+            // 3. 重新產生選項 UI (主要是為了重設 radio button 的 checked 狀態)
+            document.getElementById('styleOptions').innerHTML = '';
+            document.getElementById('modifierOptions').innerHTML = '';
+            createOptionsUI('style');
+            createOptionsUI('modifier');
+
+            // 4. 清空步驟 2 的輸入框和列表
+            document.getElementById('stickerList').innerHTML = '';
+            document.getElementById('displayBasePrompt').textContent = '';
+            for (let i = 1; i <= 8; i++) {
+                document.getElementById(`actionPrompt${i}`).value = '';
+            }
+            generateRandomActionPrompts(); // 重新載入隨機貼圖點子
+
+            // 5. 切換回步驟 1
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            document.getElementById('step1').scrollIntoView({ behavior: 'smooth' });
+
+            showCustomAlert('設計流程已重啟！請上傳新照片並重新設定主角風格。');
+        }
+
+
+        // --- 圖片上傳與分析 ---
+
+        function handleImageUpload(files) {
+            const file = files[0];
+            const preview = document.getElementById('imagePreview');
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            const statusDiv = document.getElementById('imageAnalysisStatus');
+            
+            uploadedImageBase64 = null;
+            imageAnalysisPrompt = null;
+            previewContainer.classList.add('hidden');
+            clearPreviewState(); 
+
+            document.getElementById('customCharacterInput').value = '';
+            
+            if (file) {
+                if (file.size > 4 * 1024 * 1024) { 
+                    showCustomAlert('圖片檔案太大，請上傳小於 4MB 的圖片。');
+                    document.getElementById('characterImageUpload').value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    preview.src = e.target.result;
+                    previewContainer.classList.remove('hidden');
+                    
+                    // 轉換為 Base64 格式
+                    uploadedImageBase64 = e.target.result.split(',')[1]; 
+                    
+                    statusDiv.innerHTML = '<div class="loading-spinner mr-2 inline-block"></div> 正在分析照片，請稍候...';
+                    document.getElementById('promptBtnText').textContent = "等待照片分析完成...";
+                    
+                    const resultPrompt = await analyzeImageForPrompt(uploadedImageBase64);
+                    
+                    if (resultPrompt) {
+                        imageAnalysisPrompt = resultPrompt;
+                        statusDiv.textContent = `✅ 照片分析完成。AI 描述：${resultPrompt}`;
+                        document.getElementById('customCharacterInput').value = resultPrompt;
+                        document.getElementById('promptBtnText').textContent = "點擊生成主角 預覽圖";
+                    } else {
+                        statusDiv.textContent = '❌ 照片分析失敗，請檢查網路或重試。';
+                        document.getElementById('promptBtnText').textContent = "分析失敗，請重新上傳";
+                    }
+                };
+                reader.readAsDataURL(file);
+            } else {
+                statusDiv.textContent = '';
+            }
+        }
+
+        async function analyzeImageForPrompt(base64Image) {
+            const systemPrompt = "你是一位精確的視覺分析師。請根據圖片，只用中文，**極度詳細且精確地描述**圖片中主角的**面部特徵、髮型、五官細節（如眼睛形狀、嘴唇厚度）和獨特的外觀**。描述長度需在 60 個字以內，以確保 AI 能夠最大程度地保留角色的肖像權重。避免描述風格或背景。";
+            const userQuery = "請描述這個主角/物體：";
+            
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: userQuery },
+                        {
+                            inlineData: {
+                                mimeType: "image/jpeg", 
+                                data: base64Image
+                            }
+                        }
+                    ]
+                }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            for (let attempt = 0; attempt < 5; attempt++) {
+                try {
+                    const response = await fetch(ANALYSIS_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API Error: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    return text ? text.trim() : null;
+
+                } catch (error) {
+                    console.error("Image analysis failed:", error);
+                    if (attempt < 4) {
+                        const delay = Math.pow(2, attempt) * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    }
+                }
+            }
+            return null;
+        }
+
+        // --- 貼圖生成 (Image-to-Image) ---
+
+        async function generateStickers() {
+            // 1. Collect prompts from the 8 input fields
+            const actionPrompts = [];
+            for (let i = 1; i <= 8; i++) {
+                const prompt = document.getElementById(`actionPrompt${i}`).value.trim();
+                if (prompt.length > 0) {
+                    actionPrompts.push(prompt);
+                }
+            }
+            
+            const currentBasePrompt = document.getElementById('basePromptInput').value.trim(); 
+
+            if (!uploadedImageBase64) {
+                 showCustomAlert('⚠️ 請先上傳照片以啟用 Image-to-Image 模式！');
+                 return;
+            }
+            
+            if (actionPrompts.length === 0) {
+                showCustomAlert('請輸入至少一個動作/情緒提示詞。');
+                return;
+            }
+
+            const generateBtn = document.getElementById('generateBtn');
+            const generateBtnText = document.getElementById('generateBtnText');
+            const generateSpinner = document.getElementById('generateSpinner');
+            generateBtn.disabled = true;
+            generateBtnText.textContent = `生成中 (0/${actionPrompts.length})...`;
+            generateSpinner.classList.remove('hidden');
+
+            STICKER_DATA = [];
+            document.getElementById('stickerList').innerHTML = ''; 
+            
+            // 從 BASE_PROMPT 中提取不變的風格和描述部分
+            const baseCommandMatch = currentBasePrompt.match(/(.+) The character must look exactly like the subject in the photo\. The subject is: (.+)\. Chat App Sticker Style/);
+            let baseStyle = baseCommandMatch ? baseCommandMatch[1].trim() : "";
+            let baseCharacter = baseCommandMatch ? baseCommandMatch[2].trim() : document.getElementById('customCharacterInput').value.trim();
+            
+            // 確保滿版指令每次都帶入
+            const sizeModifier = "full-body sticker, large size sticker, character fills 80% to 90% of the canvas, super close-up"; 
+
+            for (let i = 0; i < actionPrompts.length; i++) {
+                const actionPrompt = actionPrompts[i];
+                
+                // 重建完整的 Image-to-Image 提示詞，確保風格、主體描述和透明背景都在
+                const fullPrompt = `${baseStyle} and doing **${actionPrompt}**. The character must look exactly like the subject in the photo. The subject is: ${baseCharacter}. Chat App Sticker Style, minimal background, consistent character design, highly detailed, sticker with white outline, isolated on background, **transparent background**, ${sizeModifier}`;
+
+
+                generateBtnText.textContent = `生成中 (${i + 1}/${actionPrompts.length})...`;
+
+                try {
+                    // 傳入提示詞和原始圖片
+                    const result = await callGeminiImageEditing(fullPrompt, uploadedImageBase64);
+                    
+                    STICKER_DATA.push({
+                        prompt: actionPrompt,
+                        base64Image: result,
+                        text: { ...textObject, content: "" } 
+                    });
+                    renderStickerList();
+
+                } catch (error) {
+                    // 捕捉 callGeminiImageEditing 拋出的錯誤，並通知使用者
+                    console.error(`Prompt "${actionPrompt}" failed with error:`, error.message);
+                    // 顯示一個客製化的錯誤提示，告知是哪個貼圖失敗了
+                    showCustomAlert(`貼圖 "${actionPrompt}" 生成失敗。原因：${error.message.substring(0, 100)}... (詳細資訊請見控制台)`);
+                }
+            }
+
+            generateBtn.disabled = false;
+            generateBtnText.textContent = "再次生成貼圖 (使用 Image-to-Image)";
+            generateSpinner.classList.add('hidden');
+            document.getElementById('stickerList').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderStickerList() {
+            const stickerListDiv = document.getElementById('stickerList');
+            stickerListDiv.innerHTML = '';
+            
+            STICKER_DATA.forEach((data, index) => {
+                const item = document.createElement('div');
+                item.className = 'card bg-white p-3 rounded-xl hover:shadow-xl cursor-pointer transform hover:scale-[1.02] transition duration-300';
+                item.innerHTML = `
+                    <!-- 加上背景漸層以表示透明效果 -->
+                    <div class="p-2 rounded-lg bg-center bg-repeat" style="background-image: linear-gradient(45deg, #f0f0f0 25%, transparent 25%), linear-gradient(-135deg, #f0f0f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f0f0f0 75%), linear-gradient(-45deg, transparent 75%, #f0f0f0 75%); background-size: 20px 20px;">
+                        <img src="data:image/png;base64,${data.base64Image}" alt="${data.prompt}" class="w-full h-auto rounded-lg object-contain">
+                    </div>
+                    <p class="text-center text-sm text-gray-600 mt-2 truncate">${data.prompt}</p>
+                    <button class="w-full text-xs mt-2 bg-secondary text-white py-1 rounded-md hover:bg-sky-500 transition" onclick="openEditModal(${index})">
+                        編輯文字
+                    </button>
+                `;
+                stickerListDiv.appendChild(item);
+            });
+        }
+
+        // --- Gemini Image Editing API 呼叫 (gemini-2.5-flash-image-preview) ---
+        
+        async function callGeminiImageEditing(prompt, base64Image) {
+             if (!base64Image) throw new Error("Missing source image for Image-to-Image.");
+
+             let currentError = null; 
+
+             const payload = {
+                contents: [{
+                    parts: [
+                        { text: prompt },
+                        {
+                            inlineData: {
+                                mimeType: "image/jpeg", 
+                                data: base64Image
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseModalities: ['IMAGE'], 
+                },
+            };
+
+            for (let attempt = 0; attempt < 5; attempt++) {
+                try {
+                    const response = await fetch(IMAGE_EDIT_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorBody = await response.json();
+                        currentError = new Error(`API Error: ${response.status} ${response.statusText} - ${JSON.stringify(errorBody)}`);
+                        throw currentError;
+                    }
+
+                    const result = await response.json();
+                    
+                    const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+
+                    if (base64Data) {
+                        return base64Data;
+                    }
+                    
+                    currentError = new Error("API response structure invalid or missing image data (no base64 data found).");
+                    throw currentError; 
+
+                } catch (error) {
+                    if (attempt < 4) {
+                        const delay = Math.pow(2, attempt) * 1000; 
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    } else {
+                         // 將在迴圈外拋出 currentError
+                    }
+                }
+            }
+
+            if (currentError) {
+                throw currentError;
+            } else {
+                throw new Error("Image generation failed after 5 attempts due to an unknown error.");
+            }
+        }
+
+
+        // --- Canvas 編輯功能 ---
+
+        function initCanvas() {
+            canvas = document.getElementById('stickerCanvas');
+            ctx = canvas.getContext('2d');
+            canvas.width = CANVAS_SIZE;
+            canvas.height = CANVAS_SIZE;
+            
+            canvas.addEventListener('mousedown', startDrag);
+            canvas.addEventListener('mouseup', endDrag);
+            canvas.addEventListener('mousemove', drag);
+            canvas.addEventListener('touchstart', startDrag);
+            canvas.addEventListener('touchend', endDrag);
+            canvas.addEventListener('touchmove', drag);
+        }
+
+        function openEditModal(index) {
+            currentEditingIndex = index;
+            const data = STICKER_DATA[index];
+
+            stickerImage.onload = () => {
+                // 載入此貼圖儲存的文字狀態，如果沒有則使用預設值
+                textObject = STICKER_DATA[index].text || { ...textObject, content: "" };
+                
+                // 更新編輯器 UI
+                document.getElementById('textInput').value = textObject.content || '';
+                document.getElementById('colorInput').value = textObject.color || '#000000';
+                document.getElementById('sizeInput').value = textObject.size || 40;
+                document.getElementById('fontInput').value = textObject.font || 'Noto Sans TC';
+                
+                // 更新對話框 UI 狀態
+                document.getElementById('bubbleToggle').checked = textObject.hasBubble || false;
+                document.getElementById('bubbleColorInput').value = textObject.bubbleColor || '#FFFFFF';
+
+
+                renderCanvas();
+            };
+            stickerImage.src = `data:image/png;base64,${data.base64Image}`;
+            
+            document.getElementById('editModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; 
+            
+            // 初始化 Canvas
+            if (!ctx) initCanvas();
+        }
+
+        function closeEditModal() {
+            // 關閉前儲存當前編輯的文字狀態
+            if (currentEditingIndex !== -1) {
+                // 移除 isDragging 屬性，避免儲存
+                const { isDragging, ...textToSave } = textObject;
+                STICKER_DATA[currentEditingIndex].text = textToSave;
+            }
+            
+            document.getElementById('editModal').classList.add('hidden');
+            document.body.style.overflow = ''; 
+            currentEditingIndex = -1;
+        }
+
+        function renderCanvas() {
+            if (!ctx) return;
+
+            ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+
+            // 繪製 checkerboard background for transparency visualization
+            const patternSize = 20;
+            const light = '#eee';
+            const dark = '#ccc';
+            for (let x = 0; x < CANVAS_SIZE; x += patternSize) {
+                for (let y = 0; y < CANVAS_SIZE; y += patternSize) {
+                    ctx.fillStyle = ((x / patternSize) % 2 === (y / patternSize) % 2) ? light : dark;
+                    ctx.fillRect(x, y, patternSize, patternSize);
+                }
+            }
+            
+            // 等比例縮放圖片並居中 (contain 模式)
+            const imgW = stickerImage.width;
+            const imgH = stickerImage.height;
+            const canvasSize = CANVAS_SIZE; 
+
+            const ratio = Math.min(canvasSize / imgW, canvasSize / imgH);
+            const newW = imgW * ratio;
+            const newH = imgH * ratio;
+
+            const startX = (canvasSize - newW) / 2;
+            const startY = (canvasSize - newH) / 2;
+
+            // 繪製貼圖圖像
+            ctx.drawImage(stickerImage, startX, startY, newW, newH);
+
+            if (textObject.content && textObject.content.trim() !== "") {
+                let textY = textObject.y;
+                
+                // 如果啟用了對話框，先繪製它
+                if (textObject.hasBubble) {
+                    const bubbleResult = drawModernBubble(
+                        ctx, 
+                        textObject.content, 
+                        textObject.x, 
+                        textObject.y, 
+                        textObject.size, 
+                        textObject.font, 
+                        textObject.bubbleColor, 
+                        '#333333', 
+                        4 
+                    );
+                    textY = bubbleResult.textY; 
+                }
+                
+                const fontString = `${textObject.size}px "${textObject.font}", sans-serif`;
+                ctx.font = fontString;
+                ctx.fillStyle = textObject.color;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                // 文字描邊 (White Outline)
+                ctx.strokeStyle = 'white';
+                ctx.lineWidth = 8;
+                ctx.strokeText(textObject.content, textObject.x, textY);
+                
+                // 文字內容
+                ctx.fillText(textObject.content, textObject.x, textY);
+            }
+        }
+
+        function updateTextObject(key, value) {
+            textObject[key] = value;
+            renderCanvas();
+        }
+
+        function getMousePos(e) {
+            const rect = canvas.getBoundingClientRect();
+            let x, y;
+
+            if (e.touches && e.touches.length > 0) {
+                x = e.touches[0].clientX - rect.left;
+                y = e.touches[0].clientY - rect.top;
+            } else {
+                x = e.clientX - rect.left;
+                y = e.clientY - rect.top;
+            }
+            // 縮放座標以符合 Canvas 的 512x512 尺寸
+            return {
+                x: x * (CANVAS_SIZE / rect.width),
+                y: y * (CANVAS_SIZE / rect.height)
+            };
+        }
+
+        function startDrag(e) {
+            // 檢查是否點擊在文字附近 (簡化檢查)
+            if (textObject.content && textObject.content.trim() !== "") {
+                textObject.isDragging = true;
+                e.preventDefault(); 
+            }
+        }
+
+        function endDrag(e) {
+            if (textObject.isDragging) {
+                textObject.isDragging = false;
+                // 拖動結束後儲存狀態
+                const { isDragging, ...textToSave } = textObject;
+                STICKER_DATA[currentEditingIndex].text = textToSave;
+            }
+        }
+
+        function drag(e) {
+            if (textObject.isDragging) {
+                const pos = getMousePos(e);
+                // 限制拖動範圍
+                textObject.x = Math.max(0, Math.min(CANVAS_SIZE, pos.x));
+                textObject.y = Math.max(0, Math.min(CANVAS_SIZE, pos.y));
+                renderCanvas();
+                e.preventDefault(); 
+            }
+        }
+
+        function downloadSticker() {
+            if (!canvas || !stickerImage.src) {
+                showCustomAlert('請先生成並載入貼圖。');
+                return;
+            }
+            
+            // 創建一個新的 Canvas，確保背景透明
+            const finalCanvas = document.createElement('canvas');
+            finalCanvas.width = CANVAS_SIZE;
+            finalCanvas.height = CANVAS_SIZE;
+            const finalCtx = finalCanvas.getContext('2d');
+            
+            // 等比例縮放圖片並居中 
+            const imgW = stickerImage.width;
+            const imgH = stickerImage.height;
+            const canvasSize = CANVAS_SIZE;
+
+            const ratio = Math.min(canvasSize / imgW, canvasSize / imgH);
+            const newW = imgW * ratio;
+            const newH = imgH * ratio;
+
+            const startX = (canvasSize - newW) / 2;
+            const startY = (canvasSize - newH) / 2;
+            
+            // 繪製貼圖圖像
+            finalCtx.drawImage(stickerImage, startX, startY, newW, newH);
+
+            if (textObject.content && textObject.content.trim() !== "") {
+                let textY = textObject.y;
+
+                // 如果啟用了對話框，先繪製它
+                if (textObject.hasBubble) {
+                     const bubbleResult = drawModernBubble(
+                        finalCtx, 
+                        textObject.content, 
+                        textObject.x, 
+                        textObject.y, 
+                        textObject.size, 
+                        textObject.font, 
+                        textObject.bubbleColor, 
+                        '#333333', 
+                        4
+                    );
+                    textY = bubbleResult.textY; 
+                }
+
+                const fontString = `${textObject.size}px "${textObject.font}", sans-serif`;
+                finalCtx.font = fontString;
+                finalCtx.fillStyle = textObject.color;
+                finalCtx.textAlign = 'center';
+                finalCtx.textBaseline = 'middle';
+                
+                // 文字描邊 (White Outline)
+                finalCtx.strokeStyle = 'white';
+                finalCtx.lineWidth = 8;
+                finalCtx.strokeText(textObject.content, textObject.x, textY);
+
+                // 文字內容
+                finalCtx.fillText(textObject.content, textObject.x, textY);
+            }
+
+            const dataURL = finalCanvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = dataURL;
+            a.download = `sticker_${currentEditingIndex + 1}_${textObject.content || 'new'}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Custom Alert Function (Replaces alert())
+        function showCustomAlert(message) {
+            const modalId = 'customAlertModal';
+            let modal = document.getElementById(modalId);
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = modalId;
+                modal.className = 'fixed inset-0 bg-gray-900 bg-opacity-70 z-[60] flex items-center justify-center p-4 hidden';
+                modal.innerHTML = `
+                    <div class="bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full">
+                        <h4 class="text-xl font-bold text-red-600 mb-4 border-b pb-2">提示訊息</h4>
+                        <p id="alertMessage" class="text-gray-700 mb-6"></p>
+                        <button onclick="document.getElementById('${modalId}').classList.add('hidden')" class="btn-primary w-full">
+                            確定
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+            document.getElementById('alertMessage').textContent = message;
+            modal.classList.remove('hidden');
+        }
+
+
+        window.onload = function() {
+            initCanvas();
+            createOptionsUI('style');
+            createOptionsUI('modifier');
+            clearPreviewState();
+            generateRandomActionPrompts(); 
+        };
+
+    </script>
+
+<script src="local-ai.js"></script></body></html>
