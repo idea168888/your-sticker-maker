@@ -11,15 +11,18 @@ app = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(app)
 
 class AppTests(unittest.TestCase):
-    def test_original_content_and_blue_theme(self):
+    def test_page_content_and_sticker_theme(self):
         html = (ROOT / 'index.html').read_text(encoding='utf-8')
-        self.assertIn('你的貼圖製造機', html)
+        self.assertIn('<title>你的貼圖</title>', html)
+        self.assertNotIn('你的貼圖製造機', html)
+        self.assertNotIn('設計者：Anny Lu', html)
+        self.assertNotIn('請尊重創作者的智慧創作', html)
         self.assertNotIn('妮的貼圖製造機', html)
         self.assertNotIn('__initial_auth_token', html)
         self.assertNotIn('data-bard-client-injected', html)
-        for feature in ('characterImageUpload', 'styleOptions', 'modifierOptions', 'actionPrompt8', 'downloadSticker', 'Anny Lu'):
+        for feature in ('characterImageUpload', 'styleOptions', 'modifierOptions', 'actionPrompt8', 'downloadSticker'):
             self.assertIn(feature, html)
-        self.assertNotIn('pink-', html)
+        self.assertIn('face-one', html)
         self.assertIn('local-ai.js', html)
 
     def test_generation_requires_engine(self):

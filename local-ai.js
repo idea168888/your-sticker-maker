@@ -30,7 +30,8 @@ async function prepareLocalAI() {
   try { await localRequest('prepare'); await updateNativeStatus(); }
   catch(e) { showCustomAlert(e.message); }
 }
-window.addEventListener('load', () => {
+function initNativeStatus() {
+  if (!window.pywebview?.api || nativeStatus) return;
   nativeStatus = document.createElement('section');
   nativeStatus.className = 'local-ai-status';
   nativeStatus.innerHTML = '<p role="status" aria-live="polite">正在確認本機 AI…</p><button type="button">首次準備免費 AI</button><a href="https://github.com/idea168888/your-sticker-maker/releases/latest" target="_blank" rel="noopener">下載 Windows 桌面版</a><details><summary>首次使用說明</summary><p>程式與本機生成不收費，不需要金鑰。首次需要網路下載 Python、AI 套件與 SDXL 模型，請預留約 25 GB 空間與下載時間。照片只在本機處理。AI 重繪的相似度及透明背景需檢查，不能保證每次相同。</p></details>';
@@ -38,5 +39,6 @@ window.addEventListener('load', () => {
   document.getElementById('appContainer').before(nativeStatus);
   updateNativeStatus();
   setInterval(updateNativeStatus, 2000);
-});
-window.addEventListener('pywebviewready', updateNativeStatus);
+}
+window.addEventListener('load', initNativeStatus);
+window.addEventListener('pywebviewready', initNativeStatus);
