@@ -10,8 +10,8 @@ analyzeImageForPrompt = async function () {
   return document.getElementById('customCharacterInput').value.trim() || '保留照片人物的臉型、五官、髮型、服裝與主要外觀特徵';
 };
 callGeminiImageEditing = async function(prompt, image) {
-  const result = await localRequest('generate', {prompt, image});
-  return result.image;
+  if (window.pywebview?.api) { const result = await localRequest('generate', {prompt, image}); return result.image; }
+  try { return await freeHordeImage(prompt, image); } catch(e) { hordeStatus('生成未完成：' + e.message); throw e; }
 };
 async function updateNativeStatus() {
   if (!nativeStatus) return;
@@ -32,6 +32,7 @@ async function prepareLocalAI() {
 }
 function initNativeStatus() {
   if (!window.pywebview?.api || nativeStatus) return;
+  document.getElementById('hordeNotice')?.setAttribute('hidden', '');
   nativeStatus = document.createElement('section');
   nativeStatus.className = 'local-ai-status';
   nativeStatus.innerHTML = '<p role="status" aria-live="polite">正在確認本機 AI…</p><button type="button">首次準備免費 AI</button><a href="https://github.com/idea168888/your-sticker-maker/releases/latest" target="_blank" rel="noopener">下載 Windows 桌面版</a><details><summary>首次使用說明</summary><p>程式與本機生成不收費，不需要金鑰。首次需要網路下載 Python、AI 套件與 SDXL 模型，請預留約 25 GB 空間與下載時間。照片只在本機處理。AI 重繪的相似度及透明背景需檢查，不能保證每次相同。</p></details>';

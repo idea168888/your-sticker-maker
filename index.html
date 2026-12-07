@@ -97,6 +97,7 @@
             <div class="hero-art" aria-hidden="true"><span class="art-triangle"></span><span class="art-dots"></span><span class="art-star">✳</span><span class="face face-one">(•ᴗ•) ♥</span><span class="face face-two">(≧▽≦) ♡</span><span class="art-blocks">■ ■<br>　■ ■</span></div>
         </header>
 
+        <section id="hordeNotice" class="horde-notice"><p>免費雲端生成 · 免註冊，可能需要排隊。照片和提示詞會傳送給 AI Horde 與志願運算者處理；請勿使用不願分享的照片。</p><label><input id="hordeConsent" type="checkbox"> 我同意傳送照片與提示詞，以使用免費生成</label><p id="hordeStatus" role="status" aria-live="polite">準備好後可生成預覽圖。結果的相似度與透明背景需自行確認。</p></section>
         <!-- 主應用程式容器 -->
         <div id="appContainer" class="space-y-6">
 
@@ -107,13 +108,13 @@
                     設定貼圖主角風格 (Image-to-Image 鎖定)
                 </h2>
                 <p class="text-gray-600 mb-4 font-bold text-red-600">
-                    🔥 這次必須上傳照片！請上傳清晰的**正面特寫**照片，以啟用圖像到圖像模式。
+                    請上傳清晰的正面特寫照片，作為貼圖主角參考。
                 </p>
 
                 <!-- 選擇區塊: 主體/角色 -->
                 <div class="mb-6 border border-primary/50 bg-primary/5 p-4 rounded-lg">
                     <h3 class="font-bold text-primary mb-2 flex items-center">
-                        A. **必做**：上傳照片作為主角靈感
+                        A. 上傳照片作為主角靈感
                     </h3>
                     
                     <!-- 圖片上傳選項 -->
@@ -130,9 +131,9 @@
                     </div>
                     
                     <h3 class="font-bold text-primary mt-4 mb-2 flex items-center">
-                        B. 角色 **核心** 描述 (精確定義性別與服裝)
+                        B. 角色描述（可補充服裝與外觀）
                     </h3>
-                    <textarea id="customCharacterInput" rows="2" class="w-full p-3 border border-blue-300 rounded-lg focus:ring-primary focus:border-primary mb-3 text-gray-800" placeholder="例如：藍眼捲髮白人男子，穿著藍色西裝，年齡 30 歲 (會自動填入分析結果，您可微調)" oninput="clearPreviewState()"></textarea>
+                    <textarea id="customCharacterInput" rows="2" class="w-full p-3 border border-blue-300 rounded-lg focus:ring-primary focus:border-primary mb-3 text-gray-800" placeholder="例如：藍眼捲髮白人男子，穿著藍色西裝，年齡 30 歲 (請補充外觀特徵，英文提示效果通常較佳)" oninput="clearPreviewState()"></textarea>
                 </div>
 
                 <!-- 選擇區塊: 風格/藝術感 -->
@@ -143,7 +144,7 @@
 
                 <!-- 選擇區塊: 專業修飾詞 (強調透明背景) -->
                 <div class="mb-5">
-                    <h3 class="font-bold text-gray-800 mb-2">D. 貼圖專用細節 (必選，已包含透明背景)</h3>
+                    <h3 class="font-bold text-gray-800 mb-2">D. 貼圖專用細節（生成背景可能不是透明）</h3>
                     <div id="modifierOptions" class="flex flex-wrap gap-2"></div>
                 </div>
 
@@ -166,7 +167,7 @@
                     <div class="flex flex-col md:flex-row gap-6 items-center md:items-start">
                         <div class="w-full md:w-1/2 flex flex-col items-center">
                             <img id="previewImage" class="w-full max-w-sm rounded-xl shadow-xl border-4 border-blue-300" src="https://placehold.co/512x512/FFFFFF/075985?text=AI+預覽圖" onerror="this.src='https://placehold.co/512x512/FFFFFF/075985?text=AI+預覽圖'">
-                            <p class="text-sm text-gray-500 mt-2">這是基於您描述生成的單張預覽圖，**它將作為您貼圖系列的主角參考**。</p>
+                            <p class="text-sm text-gray-500 mt-2">這是預覽圖；後續貼圖會以原始照片與選擇的風格作為參考。</p>
                         </div>
                         <div class="w-full md:w-1/2 space-y-4">
                             <button onclick="confirmBasePrompt()" id="confirmPromptBtn" class="btn-primary w-full flex items-center justify-center" disabled="">
@@ -608,7 +609,7 @@
             btn.disabled = true;
             confirmBtn.disabled = true;
             spinner.classList.remove('hidden');
-            btnText.textContent = "正在生成預覽圖 (約 30 秒)...";
+            btnText.textContent = "正在排隊生成預覽圖...";
             nextBtn.disabled = true;
             previewContainer.classList.add('hidden'); 
             
@@ -744,14 +745,14 @@
                     // 轉換為 Base64 格式
                     uploadedImageBase64 = e.target.result.split(',')[1]; 
                     
-                    statusDiv.innerHTML = '<div class="loading-spinner mr-2 inline-block"></div> 正在分析照片，請稍候...';
+                    statusDiv.innerHTML = '<div class="loading-spinner mr-2 inline-block"></div> 正在載入照片，請稍候...';
                     document.getElementById('promptBtnText').textContent = "等待照片分析完成...";
                     
                     const resultPrompt = await analyzeImageForPrompt(uploadedImageBase64);
                     
                     if (resultPrompt) {
                         imageAnalysisPrompt = resultPrompt;
-                        statusDiv.textContent = `✅ 照片分析完成。AI 描述：${resultPrompt}`;
+                        statusDiv.textContent = `✅ 照片已載入。請補充角色描述：${resultPrompt}`;
                         document.getElementById('customCharacterInput').value = resultPrompt;
                         document.getElementById('promptBtnText').textContent = "點擊生成主角 預覽圖";
                     } else {
@@ -855,11 +856,12 @@
                     <div class="p-2 rounded-lg bg-center bg-repeat" style="background-image: linear-gradient(45deg, #f0f0f0 25%, transparent 25%), linear-gradient(-135deg, #f0f0f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f0f0f0 75%), linear-gradient(-45deg, transparent 75%, #f0f0f0 75%); background-size: 20px 20px;">
                         <img src="data:image/png;base64,${data.base64Image}" alt="${data.prompt}" class="w-full h-auto rounded-lg object-contain">
                     </div>
-                    <p class="text-center text-sm text-gray-600 mt-2 truncate">${data.prompt}</p>
+                    <p class="sticker-caption text-center text-sm text-gray-600 mt-2 truncate"></p>
                     <button class="w-full text-xs mt-2 bg-secondary text-white py-1 rounded-md hover:bg-sky-500 transition" onclick="openEditModal(${index})">
                         編輯文字
                     </button>
                 `;
+                item.querySelector('.sticker-caption').textContent = data.prompt;
                 stickerListDiv.appendChild(item);
             });
         }
@@ -1148,5 +1150,6 @@
 
     </script>
 
+<script src="horde-ai.js"></script>
 <script src="local-ai.js"></script></body></html>
 

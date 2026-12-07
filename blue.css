@@ -38,3 +38,8 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, select:focus-
 @media(max-width: 640px) { .hero { padding: 2rem 1.4rem; min-height: 230px; } .hero-art { flex-basis: 120px; transform: scale(.65); transform-origin: center; margin: -40px -50px; } .hero h1 { font-size: 2.8rem; } .hero p { font-size: 1rem; } #editModal>div { max-height: 96vh; overflow: auto; } #editModal .modal-canvas-wrapper { max-width: 280px; } }
 
 @media(max-width: 640px) { .hero { min-height: 245px; padding-right: 1.2rem; } .hero-copy { max-width: 78%; } .hero-art { position: absolute; right: 0; bottom: -38px; width: 180px; height: 150px; margin: 0; transform: scale(.65); transform-origin: bottom right; } .face-one { top: 0; left: 0; } .face-two { top: 55px; left: 45px; } .art-triangle { right: 0; } .art-dots { display: none; } }
+
+.horde-notice { margin:0 0 1.5rem; padding:1rem 1.2rem; background:#fff9df; border:2px solid #302744; border-radius:16px; line-height:1.7; color:#302744; }
+.horde-notice label { display:block; font-weight:700; margin:.6rem 0; }
+.horde-notice input { margin-right:.5rem; }
+.horde-notice[hidden] { display:none; }
